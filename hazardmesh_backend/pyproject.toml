@@ -1,0 +1,17 @@
+[project]
+name = "hazardmesh-backend"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "accelerate>=1.14.0",
+    "confluent-kafka>=2.14.2",
+    "matplotlib>=3.11.0",
+    "numpy>=2.5.0",
+    "pandas>=3.0.3",
+    "python-dotenv>=1.2.2",
+    "scikit-learn>=1.9.0",
+    "torch>=2.12.1",
+    "transformers>=5.12.1",
+]

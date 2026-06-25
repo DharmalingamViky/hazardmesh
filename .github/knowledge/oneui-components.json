@@ -1,0 +1,1513 @@
+{
+  "schema_version": "2.1.0",
+  "last_updated": "2026-04-02",
+  "generation_focus": [
+    "oneui-first component selection",
+    "interactive web behavior over static markup",
+    "production-ready Angular structure"
+  ],
+  "dynamic_knowledge_note": "Additional migration patterns for 14+ source technologies are loaded automatically from .github/knowledge/*.json files — see non-edp.json, desktop-migration.json, legacy-web-migration.json",
+  "library_version": "17.7.1",
+  "critical_api_constraints": [
+    "oneui-button: Do NOT use [loading] or [type] — they do not exist. Use [disabled] during async ops. NEVER use (click) — use (onClick)",
+    "oneui-calendar: Do NOT use [showIcon] — the calendar icon is built-in",
+    "oneui-card: Do NOT use [header] or [subHeader] — use [cardTitle]. Body uses content projection",
+    "oneui-chip: Do NOT use [label] or [removable] — use [badgeValue] and [isRemovable]. Event is (removedBadgeValue) not (onRemove)",
+    "oneui-checkbox: Do NOT use [binary] — use [single]='true' for single true/false checkbox",
+    "oneui-dropdown: Do NOT use [optionLabel] or [optionValue] — options MUST be SelectItem[] = {label, value}[]",
+    "oneui-multiselect: Do NOT use [optionLabel] or [optionValue] — options are Array<OneUISelectItemGroup>",
+    "oneui-stepper: [steps] is string[] NOT {label}[]. Do NOT use [activeStep] or (stepChange) — they do not exist",
+    "oneui-ph: Has NO @Input — uses content projection. Do NOT use [title] or [subTitle]",
+    "oneui-sh: Has NO @Input — uses content projection. Do NOT use [title] or [subtitle]",
+    "oneui-dialog: Use (actionEvent) and (toggleVisible) — NOT (onHide) or (onShow) (PrimeNG names)",
+    "oneui-table: Use [isLoading] NOT [loading]. Use [tableColumns]/[tableData] NOT [columns]/[value]. Column defs: { key, label } NOT { field, header }. Templates: #oneUiTablebody #oneUiTableEmpty #oneUiSubRowTemplate (NOT #bodyTemplate #emptyTemplate #subRowTemplateDir). [enableCheckBox]=true handles checkbox column internally — do NOT add manual checkbox <td>",
+    "oneui-dropdown: (change) emits raw selected value directly — use (change)=handler($event) NOT handler($event.value)",
+    "oneui-toast: Use OneUIMessageService.showSuccess(title, detail) NOT messageService.add({severity, summary, detail}). Template: #toastMessage",
+    "oneui-messages: Use [(messages)] two-way binding with component prop — NEVER inline [value] or [messages]='[{...}]'",
+    "oneui-filter: Do NOT use [showClear] or [collapsed] — use [filters] and [allColumns]. Events: (onFilterChanged) (filtersChange)",
+    "oneui-group-avatar: Do NOT use [users] or [max] — use [allAvatars] and [maxDisplay]",
+    "oneui-slider: Do NOT use (onChange)/(onSlideEnd)/[range] — use (blur) event only",
+    "oneui-toggleswitch: Use (onChange) NOT (change). Use [trueLabel]/[falseLabel] NOT [onLabel]/[offLabel]",
+    "All form components: Use [(ngModel)] or [formControlName] — they implement ControlValueAccessor",
+    "GLOBAL STYLES: OneUI's body { display:flex; height:100vh; max-width:1440px } PREVENTS page scrolling. EVERY generated src/styles.scss MUST include: body { display: block !important; height: auto !important; min-height: 100vh; max-width: none !important; }",
+    "COMPONENT HOST: Angular renders components as custom HTML elements which default to display:inline. EVERY .component.scss MUST start with :host { display: block; width: 100%; overflow-y: auto; } or components collapse to zero width, break layout, and block scrolling.",
+    "MOCK DATA: environment.ts MUST have useMockData:true and authEnabled:false. MockInterceptor MUST cover EVERY API endpoint used by ANY service. Tables MUST render with populated mock data on first load — NEVER show empty tables.",
+    "FORM VALIDATION: EVERY form MUST use Angular reactive forms with Validators.required on mandatory fields. Show inline error messages below fields on touched+invalid. Disable submit when form.invalid. Mark required fields with asterisk (*). Dropdowns MUST have non-empty option lists."
+  ],
+  "oneui_components": {
+    "layout": [
+      {
+        "name": "Accordion",
+        "type": "oneui",
+        "selector": "oneui-accordion",
+        "module": "@edponeui/oneui-library",
+        "import": "OneUIAccordionModule",
+        "usage": "<oneui-accordion></oneui-accordion>",
+        "description": "Collapsible content sections"
+      },
+      {
+        "name": "Card",
+        "type": "oneui",
+        "selector": "oneui-card",
+        "module": "@edponeui/oneui-library",
+        "import": "OneUICardModule",
+        "usage": "<oneui-card></oneui-card>",
+        "description": "Standard content container for dashboards and details pages"
+      },
+      {
+        "name": "Page Header",
+        "type": "oneui",
+        "selector": "oneui-ph",
+        "module": "@edponeui/oneui-library",
+        "import": "OneUIPageHeaderModule",
+        "usage": "<oneui-ph></oneui-ph>",
+        "description": "Page title/header component"
+      },
+      {
+        "name": "Section Header",
+        "type": "oneui",
+        "selector": "oneui-sh",
+        "module": "@edponeui/oneui-library",
+        "import": "OneUISectionHeaderModule",
+        "usage": "<oneui-sh></oneui-sh>",
+        "description": "Section-level heading wrapper"
+      }
+    ],
+    "navigation": [
+      {
+        "name": "Accordion Tab",
+        "type": "oneui",
+        "selector": "oneui-accordion-tab",
+        "module": "@edponeui/oneui-library",
+        "usage": "<oneui-accordion-tab></oneui-accordion-tab>",
+        "description": "Auto-discovered from one-ui-library/one-ui-foundation source scan"
+      },
+      {
+        "name": "Side Bar",
+        "type": "oneui",
+        "selector": "oneui-side-bar",
+        "module": "@edponeui/oneui-library",
+        "import": "OneUISideBarModule",
+        "usage": "<oneui-side-bar></oneui-side-bar>",
+        "description": "Navigation side panel"
+      },
+      {
+        "name": "Stepper",
+        "type": "oneui",
+        "selector": "oneui-stepper",
+        "module": "@edponeui/oneui-library",
+        "import": "OneUIStepperModule",
+        "usage": "<oneui-stepper></oneui-stepper>",
+        "description": "Multi-step workflow component"
+      },
+      {
+        "name": "Tab View",
+        "type": "oneui",
+        "selector": "oneui-tabview",
+        "module": "@edponeui/oneui-library",
+        "import": "OneUITabviewModule",
+        "usage": "<oneui-tabview><oneui-tabpanel></oneui-tabpanel></oneui-tabview>",
+        "description": "Tabbed navigation/content"
+      },
+      {
+        "name": "Tabpanel",
+        "type": "oneui",
+        "selector": "oneui-tabpanel",
+        "module": "@edponeui/oneui-library",
+        "usage": "<oneui-tabpanel></oneui-tabpanel>",
+        "description": "Auto-discovered from one-ui-library/one-ui-foundation source scan"
+      }
+    ],
+    "forms": [
+      {
+        "name": "Button",
+        "type": "oneui",
+        "selector": "oneui-button",
+        "module": "@edponeui/oneui-library",
+        "import": "OneUIButtonModule",
+        "usage": "<oneui-button theme=\"primary-button\" label=\"Save\" icon=\"pi pi-check\" (onClick)=\"save()\"></oneui-button>",
+        "description": "OneUI button with theme variants",
+        "events": [
+          "onClick"
+        ],
+        "production_notes": [
+          "Use explicit click handlers with typed payload updates",
+          "Disable button during in-flight requests",
+          "Pair destructive actions with confirmation dialog"
+        ]
+      },
+      {
+        "name": "Calendar",
+        "type": "oneui",
+        "selector": "oneui-calendar",
+        "module": "@edponeui/oneui-library",
+        "import": "OneUICalendarModule",
+        "usage": "<oneui-calendar formControlName=\"dueDate\"></oneui-calendar>",
+        "description": "Date/time picker"
+      },
+      {
+        "name": "Checkbox",
+        "type": "oneui",
+        "selector": "oneui-checkbox",
+        "module": "@edponeui/oneui-library",
+        "import": "OneUICheckboxModule",
+        "usage": "<oneui-checkbox formControlName=\"isActive\"></oneui-checkbox>",
+        "description": "Boolean input"
+      },
+      {
+        "name": "Dropdown",
+        "type": "oneui",
+        "selector": "oneui-dropdown",
+        "module": "@edponeui/oneui-library",
+        "import": "OneUIInputDropdownModule",
+        "usage": "<oneui-dropdown [options]=\"options\" formControlName=\"type\" label=\"Type\" appendTo=\"body\"></oneui-dropdown>",
+        "description": "Single select dropdown"
+      },
+      {
+        "name": "File Uploader",
+        "type": "oneui",
+        "selector": "oneui-file-uploader",
+        "module": "@edponeui/oneui-library",
+        "usage": "<oneui-file-uploader></oneui-file-uploader>",
+        "description": "Auto-discovered from one-ui-library/one-ui-foundation source scan"
+      },
+      {
+        "name": "Input Text",
+        "type": "oneui",
+        "selector": "oneui-input-text",
+        "module": "@edponeui/oneui-library",
+        "import": "OneUIInputTextModule",
+        "usage": "<oneui-input-text formControlName=\"name\" label=\"Name\" [required]=\"true\"></oneui-input-text>",
+        "description": "Labeled text input for forms"
+      },
+      {
+        "name": "MultiSelect",
+        "type": "oneui",
+        "selector": "oneui-multiselect",
+        "module": "@edponeui/oneui-library",
+        "import": "OneUIMultiSelectModule",
+        "usage": "<oneui-multiselect [options]=\"options\" [showClear]=\"true\" appendTo=\"body\"></oneui-multiselect>",
+        "description": "Multi-selection input"
+      },
+      {
+        "name": "Password",
+        "type": "oneui",
+        "selector": "oneui-password",
+        "module": "@edponeui/oneui-library",
+        "usage": "<oneui-password></oneui-password>",
+        "description": "Auto-discovered from one-ui-library/one-ui-foundation source scan"
+      },
+      {
+        "name": "Radio Button",
+        "type": "oneui",
+        "selector": "oneui-radio-button",
+        "module": "@edponeui/oneui-library",
+        "import": "OneUIRadioButtonModule",
+        "usage": "<oneui-radio-button></oneui-radio-button>",
+        "description": "Single-choice input"
+      },
+      {
+        "name": "Textarea",
+        "type": "oneui",
+        "selector": "oneui-textarea",
+        "module": "@edponeui/oneui-library",
+        "import": "OneUIInputTextareaModule",
+        "usage": "<oneui-textarea formControlName=\"description\" label=\"Description\" [rows]=\"3\"></oneui-textarea>",
+        "description": "Multi-line text input"
+      }
+    ],
+    "data": [
+      {
+        "name": "Filter",
+        "type": "oneui",
+        "selector": "oneui-filter",
+        "module": "@edponeui/oneui-library",
+        "import": "OneUIFilterModule",
+        "usage": "<oneui-filter></oneui-filter>",
+        "description": "Reusable filtering widget"
+      },
+      {
+        "name": "Group Avatar",
+        "type": "oneui",
+        "selector": "oneui-group-avatar",
+        "module": "@edponeui/oneui-library",
+        "import": "OneUIGroupAvatarModule",
+        "usage": "<oneui-group-avatar></oneui-group-avatar>",
+        "description": "Avatar grouping for user lists"
+      },
+      {
+        "name": "Scheduler",
+        "type": "oneui",
+        "selector": "oneui-scheduler",
+        "module": "@edponeui/oneui-library",
+        "import": "OneUISchedulerModule",
+        "usage": "<oneui-scheduler [(cronExpression)]=\"cronValue\" (cronJson)=\"onCronJson($event)\"></oneui-scheduler>",
+        "description": "Cron expression builder for recurring schedules"
+      },
+      {
+        "name": "Table",
+        "type": "oneui",
+        "selector": "oneui-table",
+        "module": "@edponeui/oneui-library",
+        "import": "OneUITableModule",
+        "usage": "<oneui-table [tableColumns]=\"columns\" [tableData]=\"rows\" [rowsPerPageOptions]=\"[10,25,50]\" [showCurrentPageReport]=\"true\"></oneui-table>",
+        "features": [
+          "pagination",
+          "custom body templates",
+          "column filtering",
+          "sorting",
+          "row selection",
+          "row expansion"
+        ],
+        "interaction_requirements": [
+          "wire row-level actions (review/approve/reject/edit/delete)",
+          "include empty, loading, and error states",
+          "keep filtering and search state synchronized with table data source"
+        ]
+      },
+      {
+        "name": "Table Row Checkbox",
+        "type": "oneui",
+        "selector": "oneui-table-row-checkbox",
+        "module": "@edponeui/oneui-library",
+        "usage": "<oneui-table-row-checkbox></oneui-table-row-checkbox>",
+        "description": "Auto-discovered from one-ui-library/one-ui-foundation source scan"
+      }
+    ],
+    "overlays": [
+      {
+        "name": "Dialog",
+        "type": "oneui",
+        "selector": "oneui-dialog",
+        "module": "@edponeui/oneui-library",
+        "import": "OneUIDialogModalModule",
+        "usage": "<oneui-dialog [(isVisible)]=\"showDialog\" headerTitle=\"Confirm\" actionLabel=\"Yes\" cancelLabel=\"No\"></oneui-dialog>",
+        "description": "Modal dialog with built-in action pattern",
+        "production_notes": [
+          "Use for action confirmation and error recovery",
+          "Reset local form/dialog state on close",
+          "Avoid embedding unsafe HTML content"
+        ]
+      },
+      {
+        "name": "Icon Overlay",
+        "type": "oneui",
+        "selector": "oneui-icon-overlay",
+        "module": "@edponeui/oneui-library",
+        "import": "OneUIIconOverlayModule",
+        "usage": "<oneui-icon-overlay [icon]=\"'pi pi-info-circle'\" [message]=\"helpText\" [label]=\"Field\"></oneui-icon-overlay>",
+        "description": "Tooltip/help overlay pattern"
+      },
+      {
+        "name": "Messages",
+        "type": "oneui",
+        "selector": "oneui-messages",
+        "module": "@edponeui/oneui-library",
+        "import": "OneUIMessagesModule",
+        "usage": "<oneui-messages></oneui-messages>",
+        "description": "Inline page-level messages"
+      },
+      {
+        "name": "Toast",
+        "type": "oneui",
+        "selector": "oneui-toast",
+        "module": "@edponeui/oneui-library",
+        "import": "OneUIToastModule",
+        "usage": "<oneui-toast></oneui-toast>",
+        "service": "OneUIMessageService",
+        "serviceUsage": "this.messageService.showSuccess('Success', 'Saved successfully');"
+      }
+    ],
+    "utilities": [
+      {
+        "name": "Auto Complete",
+        "type": "oneui",
+        "selector": "oneui-auto-complete",
+        "module": "@edponeui/oneui-library",
+        "usage": "<oneui-auto-complete></oneui-auto-complete>",
+        "description": "Auto-discovered from one-ui-library/one-ui-foundation source scan"
+      },
+      {
+        "name": "Chip",
+        "type": "oneui",
+        "selector": "oneui-chip",
+        "module": "@edponeui/oneui-library",
+        "import": "OneUIChipModule",
+        "usage": "<oneui-chip></oneui-chip>",
+        "description": "Compact label/value token"
+      },
+      {
+        "name": "Progress Spinner",
+        "type": "oneui",
+        "selector": "oneui-progress-spinner",
+        "module": "@edponeui/oneui-library",
+        "import": "OneUIProgressSpinnerModule",
+        "usage": "<oneui-progress-spinner [size]=\"60\" [strokeWidth]=\"4\" status=\"loading\" loadingMessage=\"Loading data...\"></oneui-progress-spinner>",
+        "description": "Loading indicator with message"
+      },
+      {
+        "name": "Select Button",
+        "type": "oneui",
+        "selector": "oneui-select-button",
+        "module": "@edponeui/oneui-library",
+        "import": "OneUISelectButtonModule",
+        "usage": "<oneui-select-button></oneui-select-button>",
+        "description": "Option-set selector"
+      },
+      {
+        "name": "Slider",
+        "type": "oneui",
+        "selector": "oneui-slider",
+        "module": "@edponeui/oneui-library",
+        "import": "OneUISliderModule",
+        "usage": "<oneui-slider></oneui-slider>",
+        "description": "Range selection control"
+      },
+      {
+        "name": "Text With Label",
+        "type": "oneui",
+        "selector": "oneui-text-with-label",
+        "module": "@edponeui/oneui-library",
+        "usage": "<oneui-text-with-label></oneui-text-with-label>",
+        "description": "Auto-discovered from one-ui-library/one-ui-foundation source scan"
+      },
+      {
+        "name": "Toggle Switch",
+        "type": "oneui",
+        "selector": "oneui-toggleswitch",
+        "module": "@edponeui/oneui-library",
+        "import": "OneUIToggleswitchModule",
+        "usage": "<oneui-toggleswitch></oneui-toggleswitch>",
+        "description": "Boolean toggle control"
+      }
+    ]
+  },
+  "component_property_reference": {
+    "oneui-card": {
+      "module_import": "OneUICardModule",
+      "common_properties": ["cardTitle", "size", "styleClass", "badgeContent", "badgeType", "style", "titleStyle", "titleClass"],
+      "events": [],
+      "content_projection": true,
+      "content_children": ["#cardIcon", "#cardTitle", "#cardDescription", "#cardLink"],
+      "detailed_usage": [
+        "Do NOT use [header] or [subHeader] — they do not exist; use [cardTitle]",
+        "Card body uses content projection — put content between <oneui-card>...</oneui-card>",
+        "Use ng-template #cardIcon, #cardTitle, #cardDescription, #cardLink for custom slots"
+      ],
+      "example": "<oneui-card [cardTitle]=\"'Data Quality'\" size=\"medium\">Card content here</oneui-card>"
+    },
+    "oneui-sh": {
+      "module_import": "OneUISectionHeaderModule",
+      "common_properties": [],
+      "events": [],
+      "content_projection": true,
+      "detailed_usage": [
+        "Has NO @Input properties — uses content projection (<ng-content>)",
+        "Do NOT use [title] or [subtitle] — put heading elements between tags"
+      ],
+      "example": "<oneui-sh><h2>Approvals</h2><p>Pending requests</p></oneui-sh>"
+    },
+    "oneui-ph": {
+      "module_import": "OneUIPageHeaderModule",
+      "common_properties": [],
+      "events": [],
+      "content_projection": true,
+      "detailed_usage": [
+        "Has NO @Input properties — uses content projection (<ng-content>)",
+        "Do NOT use [title] or [subTitle] — put heading/breadcrumb elements between tags"
+      ],
+      "example": "<oneui-ph><h1>Project ID Approval</h1><p>Status overview</p></oneui-ph>"
+    },
+    "oneui-accordion": {
+      "module_import": "OneUIAccordionModule",
+      "common_properties": ["multiple", "expandIcon", "collapseIcon"],
+      "events": [],
+      "detailed_usage": [
+        "Use with <oneui-accordion-tab> children for content panels",
+        "No onOpen/onClose events — accordion manages state internally"
+      ],
+      "example": "<oneui-accordion [multiple]=\"true\"><oneui-accordion-tab header=\"Section 1\">Content</oneui-accordion-tab></oneui-accordion>"
+    },
+    "oneui-side-bar": {
+      "module_import": "OneUISideBarModule",
+      "common_properties": ["isVisible", "headerTitle", "size", "dismissible", "actionLabel", "cancelLabel", "cancelRequired", "actionRequired"],
+      "events": ["toggleVisible", "actionEvent", "isVisibleChange"],
+      "content_projection": true,
+      "content_children": ["#footerActions", "#footerSevereButtons"],
+      "detailed_usage": [
+        "Use [(isVisible)] two-way binding with a boolean property",
+        "Content between tags is the sidebar body"
+      ],
+      "example": "<oneui-side-bar [(isVisible)]=\"showSidebar\" headerTitle=\"Details\" size=\"medium\">Content</oneui-side-bar>"
+    },
+    "oneui-tabview": {
+      "module_import": "OneUITabviewModule",
+      "common_properties": ["activeIndex", "scrollable", "controlClose"],
+      "events": ["activeIndexChange", "onChange", "onClose"],
+      "detailed_usage": [
+        "Use with <oneui-tabpanel> children",
+        "Bind active tab with [(activeIndex)]"
+      ],
+      "example": "<oneui-tabview [(activeIndex)]=\"activeTab\"><oneui-tabpanel header=\"Tab 1\">Content</oneui-tabpanel></oneui-tabview>"
+    },
+    "oneui-stepper": {
+      "module_import": "OneUIStepperModule",
+      "common_properties": ["steps", "indexed"],
+      "events": [],
+      "detailed_usage": [
+        "[steps] is string[] — NOT {label: string}[] or MenuItem[]",
+        "Do NOT use [activeStep] or (stepChange) — they do not exist",
+        "Stepper is display-only; use [indexed]='true' to show step numbers"
+      ],
+      "example": "<oneui-stepper [steps]=\"['Step 1', 'Step 2', 'Step 3']\" [indexed]=\"true\"></oneui-stepper>"
+    },
+    "oneui-button": {
+      "module_import": "OneUIButtonModule",
+      "common_properties": ["label", "icon", "theme", "disabled", "badgeContent", "badgeType"],
+      "events": ["onClick"],
+      "detailed_usage": [
+        "Use theme variants: primary-button, secondary-button, tertiary-button, text-button",
+        "Do NOT use [loading] or [type] — they do not exist",
+        "NEVER use (click) — use (onClick) instead"
+      ],
+      "example": "<oneui-button theme=\"primary-button\" label=\"Approve\" (onClick)=\"approve(row)\"></oneui-button>"
+    },
+    "oneui-input-text": {
+      "module_import": "OneUIInputTextModule",
+      "common_properties": ["formControlName", "label", "required", "placeholder", "maxLength", "type", "disabled", "helpMessage", "errorMessage", "tooltipMessage", "enlarge", "keyFilterValue"],
+      "events": ["blur"],
+      "detailed_usage": [
+        "Prefer reactive forms with explicit validators",
+        "Surface validation errors with field-level message components"
+      ],
+      "example": "<oneui-input-text formControlName=\"projectId\" label=\"Project ID\" [required]=\"true\"></oneui-input-text>"
+    },
+    "oneui-dropdown": {
+      "module_import": "OneUIInputDropdownModule",
+      "common_properties": ["options", "placeholder", "disabled", "label", "required", "filter", "showClear", "appendTo", "errorMessage", "helpMessage", "tooltipMessage", "panelStyle"],
+      "events": ["change", "blur"],
+      "detailed_usage": [
+        "Do NOT use [optionLabel] or [optionValue] — they do not exist",
+        "Options MUST be SelectItem[] = { label: string, value: any }[]",
+        "Set appendTo='body' for dialogs/overflow containers"
+      ],
+      "example": "<oneui-dropdown [options]=\"statusOptions\" formControlName=\"status\" label=\"Status\" appendTo=\"body\"></oneui-dropdown>"
+    },
+    "oneui-multiselect": {
+      "module_import": "OneUIMultiSelectModule",
+      "common_properties": ["options", "placeholder", "disabled", "label", "required", "filter", "showClear", "appendTo", "displayMode", "group", "maxSelectedItems", "clipToCount"],
+      "events": ["change", "blur", "close", "onClear"],
+      "detailed_usage": [
+        "Do NOT use [optionLabel] or [optionValue] — they do not exist",
+        "Options are Array<OneUISelectItemGroup> or SelectItem[]",
+        "Use [group]='true' for grouped options",
+        "displayMode: 'chip' or 'comma' (default: 'comma')"
+      ],
+      "example": "<oneui-multiselect [options]=\"sourceOptions\" [showClear]=\"true\" appendTo=\"body\" label=\"Sources\"></oneui-multiselect>"
+    },
+    "oneui-textarea": {
+      "module_import": "OneUIInputTextareaModule",
+      "common_properties": ["formControlName", "label", "rows", "required", "maxLength", "placeholder", "disabled", "autoResize", "readOnly", "helpMessage", "errorMessage", "tooltipMessage"],
+      "events": ["blur"],
+      "detailed_usage": [
+        "Use for comments/justifications in approval actions",
+        "Apply max length limits for audit-friendly payloads"
+      ],
+      "example": "<oneui-textarea formControlName=\"comments\" label=\"Review Notes\" [rows]=\"4\"></oneui-textarea>"
+    },
+    "oneui-checkbox": {
+      "module_import": "OneUICheckboxModule",
+      "common_properties": ["formControlName", "label", "single", "disabled", "required", "labelKey", "valueKey", "helpMessage", "errorMessage", "tooltipMessage"],
+      "events": ["change", "blur"],
+      "detailed_usage": [
+        "Do NOT use [binary] — use [single]='true' for a single true/false checkbox",
+        "For group checkboxes, use [labelKey] and [valueKey] to map option objects"
+      ],
+      "example": "<oneui-checkbox formControlName=\"isActive\" [single]=\"true\" label=\"Is Active\"></oneui-checkbox>"
+    },
+    "oneui-radio-button": {
+      "module_import": "OneUIRadioButtonModule",
+      "common_properties": ["options", "label", "name", "value", "formControlName", "disabled", "required", "labelKey", "valueKey", "helpMessage", "errorMessage", "tooltipMessage"],
+      "events": ["change", "blur"],
+      "detailed_usage": [
+        "Use [labelKey] and [valueKey] to map option objects (defaults: 'label', 'value')",
+        "Group by shared formControlName"
+      ],
+      "example": "<oneui-radio-button [options]=\"decisionOptions\" formControlName=\"decision\" label=\"Decision\"></oneui-radio-button>"
+    },
+    "oneui-calendar": {
+      "module_import": "OneUICalendarModule",
+      "common_properties": ["formControlName", "label", "placeholder", "dateFormat", "minDate", "maxDate", "showTime", "selectionMode", "disabled", "required", "helpMessage", "errorMessage", "tooltipMessage", "appendTo"],
+      "events": ["change", "blur"],
+      "detailed_usage": [
+        "Do NOT use [showIcon] — it does not exist; the icon is built-in",
+        "Default dateFormat is 'M-dd-yy'",
+        "Use selectionMode: 'single', 'range', 'multiple'"
+      ],
+      "example": "<oneui-calendar formControlName=\"dueDate\" label=\"Due Date\" dateFormat=\"M dd, yy\"></oneui-calendar>"
+    },
+    "oneui-table": {
+      "module_import": "OneUITableModule",
+      "common_properties": ["tableColumns", "tableData", "rowsPerPageOptions", "showCurrentPageReport", "showRowSelection", "selectedRows", "isLoading", "isEventBasedFilter", "externalFilter", "appliedFilters", "freezeColumns", "rowKey", "goTo", "paginator", "lazy", "totalRecords", "enableCheckBox", "singleExpand", "expandedKeys"],
+      "events": ["onSelectionChange", "selectedRowsChange", "onRowExpand", "onRowCollapse", "customSort", "lazyLoad"],
+      "template_slots": ["#oneUiTablebody", "#oneUiTableEmpty", "#oneUiSubRowTemplate"],
+      "column_definition": "{ key: string, label: string } — NOT { field, header } (PrimeNG). col.key is used for rowData[col.key], col.label for headers",
+      "detailed_usage": [
+        "WRONG: [columns] [value] [rows] — these are PrimeNG NOT OneUI",
+        "WRONG: #bodyTemplate #emptyTemplate #subRowTemplateDir — use #oneUiTablebody #oneUiTableEmpty #oneUiSubRowTemplate. OneUI uses @ContentChild('oneUiTablebody') internally; any other ref name is silently ignored",
+        "WRONG: { field: '...', header: '...' } — use { key: '...', label: '...' } for column definitions",
+        "WRONG: [enableCheckBox]=true + manual <oneui-checkbox> <td> — the table renders checkbox column internally, adding manual checkbox creates duplicates",
+        "Use [isLoading] for loading state, not a wrapper spinner",
+        "Use ng-template #oneUiTablebody for custom row rendering with let-row let-col='columns'"
+      ],
+      "example": "<oneui-table [tableColumns]=\"columns\" [tableData]=\"visibleRows\" [rowsPerPageOptions]=\"[10,25,50]\" [isLoading]=\"loading\"></oneui-table>"
+    },
+    "oneui-filter": {
+      "module_import": "OneUIFilterModule",
+      "common_properties": ["filters", "allColumns"],
+      "events": ["onFilterChanged", "filtersChange"],
+      "detailed_usage": [
+        "Do NOT use [showClear] or [collapsed] — they do not exist",
+        "Use [(filters)] two-way binding with (filtersChange)",
+        "[allColumns] provides column metadata for filter UI"
+      ],
+      "example": "<oneui-filter [(filters)]=\"filters\" [allColumns]=\"columns\"></oneui-filter>"
+    },
+    "oneui-scheduler": {
+      "module_import": "OneUISchedulerModule",
+      "common_properties": ["cronExpression"],
+      "events": ["cronExpressionChange", "cronJson"],
+      "detailed_usage": [
+        "This is a CRON expression builder — NOT a calendar/event scheduler",
+        "Do NOT use [events], [view], [startDate], [endDate] — they do not exist",
+        "Use [(cronExpression)] two-way binding for the cron string",
+        "(cronJson) emits the full FormGroup representing the schedule",
+        "Implements ControlValueAccessor — can be used with formControlName"
+      ],
+      "example": "<oneui-scheduler [(cronExpression)]=\"cronValue\" (cronJson)=\"onCronJson($event)\"></oneui-scheduler>"
+    },
+    "oneui-group-avatar": {
+      "module_import": "OneUIGroupAvatarModule",
+      "common_properties": ["allAvatars", "maxDisplay", "label", "required", "disabled", "helpMessage", "errorMessage", "tooltipMessage"],
+      "events": [],
+      "detailed_usage": [
+        "Do NOT use [users] or [max] — use [allAvatars] and [maxDisplay]",
+        "allAvatars is AvatarData[] type"
+      ],
+      "example": "<oneui-group-avatar [allAvatars]=\"owners\" [maxDisplay]=\"3\"></oneui-group-avatar>"
+    },
+    "oneui-dialog": {
+      "module_import": "OneUIDialogModalModule",
+      "common_properties": ["isVisible", "headerTitle", "actionLabel", "cancelLabel", "size", "panelStyle", "disableAction", "cancelRequired", "actionRequired"],
+      "events": ["toggleVisible", "actionEvent", "isVisibleChange"],
+      "content_projection": true,
+      "content_children": ["#footerActions"],
+      "detailed_usage": [
+        "WRONG: [header] [visible] (onHide) — these are PrimeNG names",
+        "Use [(isVisible)] two-way binding",
+        "Reset local form/dialog state on close"
+      ],
+      "example": "<oneui-dialog [(isVisible)]=\"showApproveDialog\" headerTitle=\"Approve Request\" actionLabel=\"Approve\" cancelLabel=\"Cancel\">Dialog body</oneui-dialog>"
+    },
+    "oneui-toast": {
+      "module_import": "OneUIToastModule",
+      "common_properties": ["key", "type"],
+      "events": [],
+      "template_slots": ["#toastMessage"],
+      "detailed_usage": [
+        "Use OneUIMessageService.showSuccess/showError/showInfo/showWarning",
+        "type for toast size: 'small-toast', 'medium-toast', 'large-toast'",
+        "Default key is 'oneuitoast'"
+      ],
+      "example": "<oneui-toast></oneui-toast>"
+    },
+    "oneui-messages": {
+      "module_import": "OneUIMessagesModule",
+      "common_properties": ["messages", "severity", "key", "closable", "enableService", "styleClass", "style"],
+      "events": ["messagesChange", "onCLose"],
+      "template_slots": ["#contentTemplate", "#detailTemplate", "#staticTemplate"],
+      "detailed_usage": [
+        "Use [(messages)] two-way binding with a component property — never inline arrays",
+        "Do NOT use [value] — it does not exist"
+      ],
+      "example": "<oneui-messages [(messages)]=\"pageMessages\" [closable]=\"true\"></oneui-messages>"
+    },
+    "oneui-icon-overlay": {
+      "module_import": "OneUIIconOverlayModule",
+      "common_properties": ["icon", "label", "message", "type", "actions"],
+      "events": ["actionClick"],
+      "detailed_usage": [
+        "type can be 'tooltip' (default) or other overlay types",
+        "Use [actions] array for clickable overlay links"
+      ],
+      "example": "<oneui-icon-overlay [icon]=\"'pi-info-circle'\" [message]=\"helpText\"></oneui-icon-overlay>"
+    },
+    "oneui-progress-spinner": {
+      "module_import": "OneUIProgressSpinnerModule",
+      "common_properties": ["size", "strokeWidth", "status", "loadingMessage", "successMessage", "errorMessage", "percentage", "percentValue"],
+      "events": ["onClose", "onSuccess", "onError"],
+      "template_slots": ["#contentTemplate"],
+      "example": "<oneui-progress-spinner [size]=\"60\" status=\"loading\" loadingMessage=\"Loading data...\"></oneui-progress-spinner>"
+    },
+    "oneui-chip": {
+      "module_import": "OneUIChipModule",
+      "common_properties": ["badgeType", "badgeValue", "iconValue", "isRemovable"],
+      "events": ["removedBadgeValue"],
+      "detailed_usage": [
+        "Do NOT use [label] — use [badgeValue] for the chip text",
+        "Do NOT use [removable] or (onRemove) — use [isRemovable] and (removedBadgeValue)",
+        "oneui-tag does NOT exist — use oneui-chip"
+      ],
+      "example": "<oneui-chip [badgeValue]=\"'Kafka'\" [isRemovable]=\"true\" (removedBadgeValue)=\"onRemove($event)\"></oneui-chip>"
+    },
+    "oneui-toggleswitch": {
+      "module_import": "OneUIToggleswitchModule",
+      "common_properties": ["formControlName", "disabled", "readOnly", "label", "trueLabel", "falseLabel", "helpMessage", "tooltipMessage"],
+      "events": ["onChange"],
+      "detailed_usage": [
+        "Use (onChange) — NOT (change)",
+        "Use [trueLabel]/[falseLabel] — NOT [onLabel]/[offLabel]"
+      ],
+      "example": "<oneui-toggleswitch formControlName=\"isEnabled\" label=\"Enabled\" trueLabel=\"On\" falseLabel=\"Off\"></oneui-toggleswitch>"
+    },
+    "oneui-slider": {
+      "module_import": "OneUISliderModule",
+      "common_properties": ["min", "max", "step", "required", "disabled", "label", "helpMessage", "errorMessage", "tooltipMessage"],
+      "events": ["blur"],
+      "detailed_usage": [
+        "Do NOT use (onChange)/(onSlideEnd)/[range] — they do not exist",
+        "Uses ControlValueAccessor — bind with formControlName"
+      ],
+      "example": "<oneui-slider [min]=\"0\" [max]=\"100\" [step]=\"5\" formControlName=\"threshold\" label=\"Threshold\"></oneui-slider>"
+    },
+    "oneui-select-button": {
+      "module_import": "OneUISelectButtonModule",
+      "common_properties": ["options", "multiple", "optionLabel", "optionValue", "variant", "label", "disabled", "required", "helpMessage", "errorMessage", "tooltipMessage"],
+      "events": ["blur"],
+      "detailed_usage": [
+        "optionLabel defaults to 'label', optionValue defaults to 'value'",
+        "variant: 'primary' (default)"
+      ],
+      "example": "<oneui-select-button [options]=\"viewOptions\" formControlName=\"activeView\" label=\"View\"></oneui-select-button>"
+    },
+    "oneui-auto-complete": {
+      "module_import": "OneUIAutoCompleteModule",
+      "common_properties": ["suggestions", "optionLabel", "allowCustomValues", "dropdown", "minLength", "delay", "label", "placeholder", "disabled", "required", "helpMessage", "errorMessage", "tooltipMessage"],
+      "events": ["completeMethod", "onSelect", "onFocus", "onBlur", "onHide"],
+      "example": "<oneui-auto-complete [suggestions]=\"filteredItems\" (completeMethod)=\"search($event)\" formControlName=\"item\" label=\"Search\"></oneui-auto-complete>"
+    },
+    "oneui-file-uploader": {
+      "module_import": "OneUIFileUploaderModule",
+      "common_properties": ["label", "accept", "maxFileSize", "multiple", "initialFiles", "actionButtonLabel", "actionButtonIcon", "actionButtonTheme", "listTitle", "actionRequired", "tooltipMessage"],
+      "events": ["filesChange"],
+      "example": "<oneui-file-uploader label=\"Upload Files\" [multiple]=\"true\" (filesChange)=\"onFilesChange($event)\"></oneui-file-uploader>"
+    },
+    "oneui-password": {
+      "module_import": "OneUIPasswordModule",
+      "common_properties": ["formControlName", "label", "required", "placeholder", "disabled", "toggleMask", "minLength", "maxLength", "helpMessage", "errorMessage", "tooltipMessage"],
+      "events": ["blur"],
+      "example": "<oneui-password formControlName=\"password\" label=\"Password\" [required]=\"true\" [toggleMask]=\"true\"></oneui-password>"
+    },
+    "oneui-text-with-label": {
+      "module_import": "OneUITextWithLabelModule",
+      "common_properties": ["title", "description", "toolTip", "hasActions", "actionStyle"],
+      "events": [],
+      "content_projection": true,
+      "content_children": ["#actionContent", "#labelIcon"],
+      "example": "<oneui-text-with-label [title]=\"'Field Label'\" [description]=\"'Field Value'\"></oneui-text-with-label>"
+    }
+  },
+  "dependencies": {
+    "required": [
+      "@angular/animations@^17.3.12",
+      "@angular/cdk@^17.3.10",
+      "@angular/common@^17.3.12",
+      "@angular/core@^17.3.12",
+      "@angular/forms@^17.3.12",
+      "@angular/platform-browser@^17.3.12",
+      "@angular/platform-browser-dynamic@^17.3.12",
+      "@angular/router@^17.3.12",
+      "@edponeui/oneui-library@latest-compatible",
+      "@fortawesome/fontawesome-free@^6.5.2",
+      "@wame/blue-oval-theme@^17.0.0",
+      "@wame/ngx-frf-utilities@^17.0.1",
+      "primeng@~17.17.0",
+      "primeicons@^7.0.0",
+      "primeflex@^3.3.1",
+      "rxjs@~7.8.0",
+      "tslib@^2.3.0",
+      "zone.js@~0.14.0"
+    ],
+    "private_registry": {
+      "default": "https://registry.npmjs.org/",
+      "scopes": {
+        "@edponeui": "https://registry.npmjs.org/",
+        "@wame": "https://registry.npmjs.org/"
+      },
+      "auth_env": [
+        "JFROG_AUTH_TOKEN_WAME_NPM",
+        "JFROG_AUTH_EMAIL"
+      ]
+    }
+  },
+  "styling": {
+    "critical_global_override": "OneUI sets body { display:flex; height:100vh; max-width:1440px } which PREVENTS page scrolling. EVERY app MUST add to src/styles.scss: body { display: block !important; height: auto !important; min-height: 100vh; max-width: none !important; }",
+    "angular_json_styles": [
+      "node_modules/primeng/resources/primeng.min.css",
+      "node_modules/primeflex/primeflex.scss",
+      "node_modules/primeicons/primeicons.css",
+      "node_modules/@edponeui/oneui-library/src/lib/styles.scss",
+      "node_modules/@fortawesome/fontawesome-free/scss/solid.scss",
+      "node_modules/@fortawesome/fontawesome-free/scss/regular.scss",
+      "node_modules/@fortawesome/fontawesome-free/scss/brands.scss",
+      "node_modules/@fortawesome/fontawesome-free/scss/fontawesome.scss",
+      "src/styles.scss"
+    ],
+    "style_include_paths": [
+      "node_modules/@wame/blue-oval-theme/themes/blue-oval-theme/"
+    ],
+    "assets_mapping": [
+      {
+        "glob": "**/*",
+        "input": "node_modules/@wame/blue-oval-theme/assets/image",
+        "output": "/assets/image"
+      }
+    ],
+    "layout_classes": {
+      "grid": [
+        "grid",
+        "col-12",
+        "md:col-6",
+        "lg:col-4"
+      ],
+      "spacing": [
+        "mt-2",
+        "mb-2",
+        "p-2",
+        "p-3"
+      ],
+      "alignment": [
+        "flex",
+        "justify-content-center",
+        "align-items-center"
+      ]
+    }
+  },
+  "interaction_blueprint": {
+    "minimum_for_data_screens": [
+      "search input bound to data source",
+      "filter state with clear/reset action",
+      "row-level action handlers",
+      "status transitions reflected in UI",
+      "selected-row or focused-item state"
+    ],
+    "states": [
+      "loading",
+      "empty",
+      "error",
+      "success"
+    ]
+  },
+  "component_mapping_rules": {
+    "prefer_oneui_wrappers": true,
+    "fallback_to_primeng_when_missing_oneui_wrapper": true,
+    "common_mappings": [
+      "oneui-table -> p-table semantics for advanced templates",
+      "oneui-button (onClick) -> avoid raw button click only when OneUI wrapper exists",
+      "oneui-dialog -> confirmation and workflow modals",
+      "oneui-toast + OneUIMessageService -> user-facing feedback"
+    ]
+  },
+  "generation_guardrails": {
+    "must_have": [
+      "strict typing for models/services",
+      "no placeholder-only static UI",
+      "action handlers mapped to visible controls",
+      "route-aware feature structure for multi-page apps",
+      "safe path/file handling in extension code"
+    ],
+    "avoid": [
+      "unsafe innerHTML for dynamic user/content data",
+      "hardcoded secrets/tokens",
+      "untyped any-based DTOs"
+    ]
+  },
+  "validation_checklist": {
+    "compile": "npm run compile (extension) or npm run build (generated app)",
+    "tests": "npm test -- --watch=false --browsers=ChromeHeadless",
+    "scaffold_validation": "Run OneUI: Validate/Fix Scaffold after generation",
+    "security": [
+      "validate dynamic paths with pathSecurity helpers",
+      "prefer DOM textContent/createElement over manual sanitization"
+    ]
+  },
+  "patterns": {
+    "oneui_reactive_form": "Reactive Form + oneui-input-text/oneui-dropdown with explicit validators and typed model",
+    "oneui_table": "oneui-table with tableColumns config + custom body template and action buttons",
+    "dialog_workflow": "oneui-dialog + submit/cancel action buttons + toast feedback",
+    "message_service": "Use OneUIMessageService methods (showSuccess/showError/showInfo) instead of ad-hoc console handling",
+    "error_handling": "Service-level catch handling + user-visible toast/message state"
+  },
+  "product_specific": {
+    "datahub_style_app": {
+      "required_pages": [
+        "discover catalog",
+        "dataset detail",
+        "lineage view",
+        "business glossary"
+      ],
+      "required_capabilities": [
+        "global search",
+        "faceted filtering",
+        "quality score indicators",
+        "ownership and stewardship metadata",
+        "upstream/downstream lineage links",
+        "empty/loading/error UX states"
+      ]
+    },
+    "website_ingestion": {
+      "supported_sources": [
+        "wireframe image",
+        "figma url",
+        "website url",
+        "multi-source fusion"
+      ],
+      "website_analysis_signals": [
+        "title and meta description",
+        "navigation labels",
+        "section headings",
+        "CTA actions",
+        "form/auth indicators",
+        "pagination/infinite-scroll hints"
+      ],
+      "generation_expectation": "Translate observed behavior into complete Angular routes/pages/services with OneUI-first components"
+    }
+  },
+  "mfe_platform": {
+    "architecture": "single-spa micro-frontend with one-ui-root-config as orchestrator",
+    "org_prefix": "@org",
+    "registered_apps": [
+      { "name": "@org/oneui-nav", "route": "sidebar (always active)", "description": "Foundation navigation sidebar — always mounted" },
+      { "name": "@org/datahub", "route": "/data-marketplace", "description": "Data Marketplace / DataHub MFE" },
+      { "name": "@org/oneui-ingestion", "route": "/ingestion", "description": "Structured data ingestion MFE" },
+      { "name": "@org/oneui-ingestion-unstructured", "route": "/ingestion-unstructured", "description": "Unstructured data ingestion MFE" },
+      { "name": "@org/edp-metrics", "route": "/home and /platform-pulse", "description": "Platform metrics and home dashboard" },
+      { "name": "@org/oneui-data-quality", "route": "/data-quality", "description": "Data quality MFE" },
+      { "name": "@org/oneui-metadata", "route": "/metadata-management", "description": "Metadata management MFE" },
+      { "name": "@org/edp-lightspeed", "route": "/lightspeed", "description": "Lightspeed AI insights MFE (requires @org/lightspeed-ui-scripts pre-load)" },
+      { "name": "@org/edp-sql-optimizer", "route": "/sql-optimizer", "description": "SQL optimizer MFE" },
+      { "name": "@org/edp-data-access", "route": "/data-access", "description": "Data access requests MFE" },
+      { "name": "@org/edp-dbc", "route": "/dbc and /vision-intelligence", "description": "Vision intelligence / DBC MFE" },
+      { "name": "@org/edp-data-product-creation", "route": "/data-fulfillment", "description": "Data product creation/fulfillment MFE" },
+      { "name": "@org/edp-data-classification", "route": "/data-classification", "description": "Data classification MFE" },
+      { "name": "@org/edp-compliance-retention", "route": "/compliance", "description": "Compliance and retention MFE" },
+      { "name": "@org/edp-metadata-description-generator", "route": "/metadata-description-generator", "description": "AI metadata description generator MFE" },
+      { "name": "@org/edp-ontology", "route": "/ontology", "description": "Ontology manager (TOM) MFE" },
+      { "name": "@org/edp-cost-attribution", "route": "/cost-attribution", "description": "Cost attribution dashboard MFE" },
+      { "name": "@org/edp-countryness", "route": "/countryness", "description": "Countryness MFE" },
+      { "name": "@org/edp-curation-studio", "route": "/curation-studio", "description": "Curation studio MFE" }
+    ],
+    "root_config_layout": {
+      "structure": "root-sidebar (flex 0 0 var(--nav-expanded)) + root-main-content (flex 0 1 78%)",
+      "nav_expanded": "19%",
+      "nav_collapsed": "3.5%",
+      "spinner_pattern": "document.getElementById('loading-spinner').classList.remove/add('hidden')",
+      "spinner_hide_logic": "Poll every 100ms up to 250 retries; hide when single-spa-application:NAME has innerHTML.length > 210 or shadowRoot content"
+    },
+    "single_spa_layout_template": "File: src/single-spa-layout.html — add <route path=\"YOUR_ROUTE\"><application name=\"@org/YOUR_APP_NAME\"></application></route> inside .root-main-content",
+    "registration_steps": [
+      "1. Add route block to one-ui-root-config/src/single-spa-layout.html",
+      "2. Register import-map entry in the appropriate env index.ejs",
+      "3. Ensure MFE exports bootstrap/mount/unmount from main.single-spa.ts",
+      "4. Set singleSpaPropsSubject in Angular app for props transfer",
+      "5. Add APP_BASE_HREF provider in AppModule pointing to your route",
+      "6. Add nav entry in one-ui-foundation/src/app/nav/nav.config.ts (NavGroup + NavItem)"
+    ],
+    "data_transfer_pattern": "Root config sends props via data.props; child apps receive via singleSpaPropsSubject",
+    "special_loading_patterns": {
+      "@org/edp-lightspeed": "Pre-load @org/lightspeed-ui-scripts before mounting",
+      "@org/edp-ontology": "Must receive domElement prop explicitly via props injection",
+      "@org/datahub": "Has Safari zoom fix (zoom: 0.9) and auto-reload-once error recovery"
+    },
+    "feature_flags": {
+      "service": "window.featureFlagsService or window.edpServices.featureFlagsService",
+      "app_name": "edp-console",
+      "helper_module": "one-ui-root-config/src/feature-flags-helper.ts",
+      "pattern": "getFeatureFlag(flagPath, defaultValue) — synchronous; waitForFlag(flagPath) — async Promise"
+    }
+  },
+  "auth_patterns": {
+    "strategy": "Azure AD / MSAL Angular v3 + MsalGuard + AuthResolver on all protected routes",
+    "msal_config": {
+      "package": "@azure/msal-angular + @azure/msal-browser",
+      "config_file": "src/app/azure-config/auth-config.ts",
+      "init_pattern": "APP_INITIALIZER in auth.module.ts calls msalService.instance.initialize() then handleRedirectPromise()",
+      "state_mismatch_guard": "If errorCode === 'state_mismatch', clear msal.interaction.status from sessionStorage and fall back to existing account",
+      "sso_silent": "Try ssoSilent after handleRedirectPromise; fall through to MsalGuard redirect on UnsupportedAuthorityError/InteractionRequiredAuthError",
+      "cache_location": "BrowserCacheLocation.SessionStorage",
+      "env_fields": ["msal_clientId", "msal_authority", "msal_redirectUri", "msal_service_scope"],
+      "redirect_guard": "redirectPromiseHandled flag prevents double-calling handleRedirectPromise"
+    },
+    "auth_resolver": {
+      "file": "src/app/azure-config/auth.resolver.ts",
+      "pattern": "Implements Resolve<void>; uses BehaviorSubject<boolean> isLoading$; resolve() fires a microtask to flip loading to false",
+      "usage": "Wire as resolve: { auth: AuthResolver } on every protected route"
+    },
+    "auth_module_pattern": "AuthModule declared in AppModule; provides MSAL_INSTANCE, MSAL_GUARD_CONFIG, MSAL_INTERCEPTOR_CONFIG, HTTP_INTERCEPTORS MsalInterceptor, APP_INITIALIZER initializeMsal"
+  },
+  "rbac_patterns": {
+    "architecture_overview": "3-layer RBAC: (1) shared-rbac-service.js in root-config (global singleton via SystemJS import map), (2) RbacService in Foundation (Angular wrapper + API caller), (3) RoleBasedAccessGuard for route protection. MFEs consume the shared service directly via window.rbacService or SystemJS import.",
+    "data_model": {
+      "RBACData": {
+        "fields": {
+          "cdsid": "string | null — CDSID of the logged-in user",
+          "hasAccess": "boolean — whether user is authorized to use the platform",
+          "message": "string — status message from API",
+          "roles": "string[] — global role names (e.g., ['admin', 'data_steward'])",
+          "permissions": "string[] — global permission names (e.g., ['manage_users', 'view_event_schema'])",
+          "productPermissions": "{ [productId: string]: string[] } — permissions scoped by product ID",
+          "productNamePermissions": "{ [productName: string]: string[] } — permissions scoped by product NAME (e.g., 'DATA_MARKETPLACE'). Includes special 'GLOBAL' key for cross-product permissions",
+          "isLoaded": "boolean — true after first successful API call or sessionStorage restore",
+          "error": "any — error object if RBAC fetch failed",
+          "timestamp": "number | null — last update timestamp"
+        }
+      },
+      "entities": {
+        "AuthorizedUser": "{ id, cdsid, email, fullName?, isActive, createdAt?, createdBy?, updatedAt?, updatedBy? }",
+        "Role": "{ id, name, description?, createdAt?, createdBy? }",
+        "Permission": "{ id, name, description?, createdAt?, createdBy? }",
+        "Product": "{ id, name, description?, createdAt?, createdBy? }",
+        "UserRoleAssignment": "{ id, userId, roleId, productId?, user?, role?, product?, createdAt?, createdBy? }",
+        "RolePermissionMapping": "{ id, roleId, roleName, roleDescription?, permissionId, permissionName, permissionDescription? }"
+      },
+      "known_permissions": [
+        "manage_users", "manage_roles", "view_event_schema", "manage_event_schema",
+        "manage_feature_flags", "view_ingestion", "manage_ingestion",
+        "view_data_quality", "manage_data_quality", "view_metadata", "manage_metadata"
+      ]
+    },
+    "shared_rbac_service": {
+      "file": "one-ui-root-config/public/utils/shared-rbac-service.js",
+      "registration": "SystemJS import map: 'shared-rbac-service': '/utils/shared-rbac-service.js'",
+      "preload": "Loaded in index.ejs via System.import('shared-rbac-service') before single-spa init",
+      "global_access": "window.rbacService — available to all MFEs",
+      "storage": "sessionStorage key 'edp_rbac_v1' — auto-restored on page refresh",
+      "api": {
+        "getState()": "Returns RxJS BehaviorSubject.asObservable() for reactive subscriptions",
+        "getSnapshot()": "Returns current RBACData synchronously",
+        "setRBACData(partial)": "Merges partial data into state, saves to sessionStorage, notifies subscribers",
+        "setError(error)": "Sets error state and notifies",
+        "clear()": "Resets all state and removes sessionStorage entry",
+        "hasPermission(name, productId?)": "Check if user has global or product-scoped permission",
+        "hasPermissionForProduct(name, productName)": "Check permission by product name (checks GLOBAL + product-specific)",
+        "getProductsWithPermission(name)": "Returns array of product names user has this permission for, or ['*'] for global",
+        "hasAnyPermission(names[], productId?)": "True if user has at least one of the permissions",
+        "hasAllPermissions(names[], productId?)": "True if user has all of the permissions",
+        "hasRole(roleName)": "Check if user has a specific role",
+        "hasAnyRole(roleNames[])": "True if user has at least one role",
+        "hasAllRoles(roleNames[])": "True if user has all roles",
+        "hasAccess()": "Check if user is authorized (hasAccess === true)",
+        "isLoaded()": "Check if RBAC data has been loaded",
+        "getCDSID()": "Get current user CDSID",
+        "subscribe(callback)": "Subscribe to state changes; returns unsubscribe function"
+      }
+    },
+    "foundation_rbac_service": {
+      "file": "one-ui-foundation/src/app/service/shared/rbac.service.ts",
+      "injectable": "providedIn: 'root'",
+      "init_hook": "APP_INITIALIZER via initRbac(rbac) => () => firstValueFrom(rbac.loadUserAccess(undefined, false))",
+      "api_endpoint": "GET {api_url}/check-access",
+      "auto_register": "If hasAccess=false and message includes 'not authorized', auto-POST to {api_url}/authorized-users with { cdsid, email: cdsid@example.com, fullName, isActive: true }, then retries check-access",
+      "session_keys": ["cdsid", "userId"],
+      "cache": "rbacService.isLoaded() prevents re-fetching; forceRefresh=true to bypass",
+      "convenience_methods": [
+        "hasPermission(name, productId?)", "hasAnyPermission(names[], productId?)",
+        "hasRole(name)", "hasAnyRole(names[])", "hasAccess()",
+        "hasPermissionForProduct(name, productName)", "getProductsWithPermission(name)",
+        "getProductNamePermissions(productName)", "getSnapshot()", "getState()"
+      ]
+    },
+    "route_guard": {
+      "file": "one-ui-foundation/src/app/guards/role-based-access.guard.ts",
+      "class": "RoleBasedAccessGuard implements CanActivate",
+      "injectable": "providedIn: 'root'",
+      "route_data_key": "permissions",
+      "behavior": "Reads route.data['permissions'] string[]; if empty allows access; if RBAC loaded checks immediately via rbacService.hasAnyPermission(); if not loaded waits with filter(isLoaded) + take(1) + timeout(10000ms); on denied redirects to /home",
+      "usage_example": "{ path: 'admin', canActivate: [MsalGuard, RoleBasedAccessGuard], data: { permissions: ['manage_users', 'manage_roles'] }, resolve: { auth: AuthResolver } }"
+    },
+    "rbac_management_admin": {
+      "module_file": "one-ui-foundation/src/app/admin/admin.module.ts",
+      "service_file": "one-ui-foundation/src/app/admin/rbac-management/services/rbac-management.service.ts",
+      "models_file": "one-ui-foundation/src/app/admin/rbac-management/models/rbac.models.ts",
+      "components": ["UserListComponent", "RoleListComponent", "UserRoleAssignmentComponent"],
+      "api_endpoints": {
+        "users": {
+          "GET /authorized-users": "List all authorized users (optional ?isActive=true)",
+          "GET /authorized-users/{cdsid}": "Get user by CDSID",
+          "POST /authorized-users": "Add authorized user { cdsid, email, fullName?, isActive? }",
+          "PUT /authorized-users/{cdsid}": "Update user"
+        },
+        "roles": {
+          "GET /rbac/roles": "List all roles",
+          "POST /rbac/roles?name=X&description=Y": "Create role"
+        },
+        "permissions": {
+          "GET /rbac/permissions": "List all permissions",
+          "POST /rbac/permissions?name=X&description=Y": "Create permission"
+        },
+        "products": {
+          "GET /rbac/products": "List all products",
+          "POST /rbac/products?name=X&description=Y": "Create product"
+        },
+        "role_permissions": {
+          "GET /rbac/role-permissions": "List all role-permission mappings",
+          "POST /rbac/roles/{roleId}/permissions/{permissionId}": "Assign permission to role",
+          "DELETE /rbac/roles/{roleId}/permissions/{permissionId}": "Remove permission from role"
+        },
+        "user_role_assignments": {
+          "GET /rbac/user-role-assignments": "List all user-role assignments",
+          "POST /rbac/users/{userId}/roles/{roleId}?productId=N": "Assign role to user (optionally scoped to product)",
+          "DELETE /rbac/users/{userId}/roles/{roleId}?productId=N": "Remove role from user"
+        },
+        "access_check": {
+          "GET /check-access?productId=N": "Check current user access, roles, permissions"
+        }
+      }
+    },
+    "integration_patterns": {
+      "component_permission_check": {
+        "description": "Check permissions in component TypeScript to show/hide UI elements",
+        "import": "import { rbacService } from 'edpconsole-services';",
+        "example_ts": "ngOnInit() { this.canEdit = rbacService.hasPermission('manage_event_schema'); this.canManage = rbacService.hasPermissionForProduct('manage_ingestion', 'DATA_MARKETPLACE'); }",
+        "example_html": "@if (canEdit) { <oneui-button label=\"Edit\" (onClick)=\"onEdit()\"></oneui-button> }"
+      },
+      "injectable_service_check": {
+        "description": "Use RbacService (Angular DI) for reactive permission-based UI",
+        "import": "import { RbacService } from '../service/shared/rbac.service';",
+        "inject": "private rbacService = inject(RbacService);",
+        "reactive_example": "this.rbacService.getState().pipe(takeUntil(this.destroy$)).subscribe(state => { this.canManage = state.permissions.includes('manage_users'); this.allowedProducts = this.rbacService.getProductsWithPermission('manage_ingestion'); });"
+      },
+      "route_protection": {
+        "description": "Protect routes with permission-based guard",
+        "pattern": "{ path: 'feature', component: MyComponent, canActivate: [MsalGuard, RoleBasedAccessGuard], data: { permissions: ['required_permission_name'] }, resolve: { auth: AuthResolver } }"
+      },
+      "product_scoped_permissions": {
+        "description": "Check if user has permission for a specific product by name",
+        "check_single": "rbacService.hasPermissionForProduct('manage_ingestion', 'DATA_MARKETPLACE')",
+        "check_global": "getProductNamePermissions('GLOBAL') — returns permissions that apply to ALL products",
+        "list_products": "rbacService.getProductsWithPermission('manage_ingestion') — returns ['DATA_MARKETPLACE', 'DATA_QUALITY'] or ['*'] for global access"
+      },
+      "mfe_consumption": {
+        "description": "How child MFEs consume RBAC from root-config's shared service",
+        "systemjs_import": "System.import('shared-rbac-service').then(m => { const svc = m.rbacService || m.default; if (svc.hasPermission('view_data')) { ... } });",
+        "window_global": "window.rbacService.hasPermission('manage_ingestion')",
+        "angular_wrapper": "Add edpconsole-services.d.ts to MFE types folder; import { rbacService } from 'edpconsole-services'; use rbacService.hasPermission() directly",
+        "type_declaration_file": "src/app/types/edpconsole-services.d.ts — copy from Foundation or Library for full typing"
+      },
+      "session_storage_keys": {
+        "edp_rbac_v1": "Full RBACData JSON — auto-persisted by shared-rbac-service.js",
+        "cdsid": "User CDSID (set during MSAL login)",
+        "userId": "User full name in 'LastName, FirstName' format"
+      }
+    }
+  },
+  "foundation_patterns": {
+    "nav_config": {
+      "file": "src/app/nav/nav.config.ts",
+      "NavGroup_fields": ["label", "expanded", "items: NavItem[]"],
+      "NavItem_fields": ["label", "link", "icon", "enabled", "collapse"],
+      "icon_path_convention": "assets/icons/<name>.svg",
+      "env_gating": "enabled: environment.env === 'dev' or environment.env !== 'preprod'",
+      "nav_groups": ["Find Data", "Get Access & Metadata", "Ingest Data", "Analyze Data", "Platform"],
+      "nav_update_pattern": "Push new NavGroup or NavItem into NAV_MENU_GROUPS array in nav.config.ts"
+    },
+    "nav_component": {
+      "active_route_detection": "Merges Angular router events + popstate + patched pushState/replaceState into merged$ observable",
+      "collapse_feature": "isCollapsed flag toggled by user; reflected in .root-sidebar flex-basis via :has(.collapsed) CSS"
+    },
+    "behavior_service": {
+      "file": "src/app/service/shared/behavior-service.service.ts",
+      "pattern": "BehaviorSubject-based key-value store for shared cross-component state; setData(key, value)/getData(key)/clearData(key)",
+      "step_state": "activeStep$ BehaviorSubject<number> for multi-step wizards",
+      "env_selection": "envSelection$ BehaviorSubject<string> for environment picker state"
+    },
+    "shared_modules": {
+      "file": "src/app/shared-modules.module.ts",
+      "exports": ["CommonModule", "FormsModule", "ReactiveFormsModule", "BreadcrumbModule", "OneUILibraryModule"],
+      "pattern": "Import SharedModules in feature modules to get OneUI + common Angular modules in one import"
+    },
+    "profile_header": "ProfileHeaderComponent — shows user avatar, CDSID, logout; receives auth data from MSAL",
+    "content_placeholder": "ContentPlaceholderComponent — skeleton loader shown during lazy route loading",
+    "empty_component": "EmptyComponent — thin wrapper for MFE mount points that delegate to single-spa-application element"
+  },
+  "app_blueprints": {
+    "admin_app": {
+      "description": "Role-based administration portal with user/role management and schema registry",
+      "pages": ["Dashboard", "User List", "Role List", "User-Role Assignment", "Schema List", "Schema Editor"],
+      "modules": ["AdminModule (lazy)", "AdminRoutingModule", "SharedModules"],
+      "services": ["RBACManagementService", "SchemaRegistryService"],
+      "primeng_supplements": ["TagModule", "TooltipModule", "ConfirmDialogModule (ConfirmationService)"],
+      "key_oneui_components": ["oneui-table", "oneui-dialog", "oneui-button", "oneui-input-text", "oneui-dropdown", "oneui-toast", "oneui-tabview"],
+      "auth": "MsalGuard + AuthResolver on all routes"
+    },
+    "data_hub_app": {
+      "description": "Data catalog / marketplace with faceted search, dataset detail, lineage, and governance",
+      "pages": ["Discover / Search", "Dataset Detail", "Lineage View", "Business Glossary"],
+      "services": ["DatasetService", "LineageService", "GlossaryService"],
+      "key_oneui_components": ["oneui-table", "oneui-filter", "oneui-card", "oneui-accordion", "oneui-ph", "oneui-sh", "oneui-chip", "oneui-group-avatar", "oneui-progress-spinner"],
+      "required_capabilities": ["global search", "faceted filtering", "quality score indicators", "ownership metadata", "lineage upstream/downstream", "empty/loading/error states"]
+    },
+    "ingestion_app": {
+      "description": "Multi-step data ingestion wizard with dataset configuration and pipeline monitoring",
+      "pages": ["Dataset List", "New Dataset (stepper)", "Ingestion Config", "Pipeline Status"],
+      "key_oneui_components": ["oneui-stepper", "oneui-table", "oneui-input-text", "oneui-dropdown", "oneui-calendar", "oneui-dialog", "oneui-progress-spinner", "oneui-toast"],
+      "services": ["IngestionService", "PipelineService"],
+      "auth": "MsalGuard + AuthResolver"
+    },
+    "analytics_app": {
+      "description": "KPI and metrics dashboard with charts and cost attribution",
+      "pages": ["Overview Dashboard", "Cost Attribution", "Trend Analysis"],
+      "chart_library": "D3.js or PrimeNG Chart (ng2-charts / chartjs) — use D3 for custom bubble/heatmap/bar charts",
+      "d3_components": ["d3-bubble-chart", "d3-grouped-bar-chart", "d3-heatmap", "d3-horizontal-bar-chart", "d3-line-chart", "d3-pie-chart"],
+      "key_oneui_components": ["oneui-card", "oneui-select-button", "oneui-calendar", "oneui-dropdown", "oneui-ph", "oneui-sh", "oneui-progress-spinner"],
+      "services": ["AnalyticsService", "CostService"]
+    },
+    "ai_agent_mfe": {
+      "description": "AI chat/agent micro-frontend with streaming responses and multi-agent orchestration",
+      "pages": ["Chat Widget", "Agent Dashboard", "Session History"],
+      "key_components": ["ChatWidgetComponent", "ChatChartComponent", "ChatService"],
+      "transport_modes": ["auto", "http", "ws", "sse"],
+      "integration": "chat.module.ts; ChatModule lazy-loaded; ChatService uses HttpClient + EventSource/WebSocket",
+      "key_oneui_components": ["oneui-input-text", "oneui-button", "oneui-progress-spinner", "oneui-card", "oneui-toast"]
+    },
+    "platform_advertisement": {
+      "description": "Carousel-based feature announcement and platform advertisement",
+      "module": "PlatformAdvertisementModule (lazy, carousel routing)",
+      "primeng_use": "CarouselModule from primeng/carousel (no OneUI wrapper exists)",
+      "key_oneui_components": ["oneui-button", "oneui-card"]
+    }
+  },
+  "smart_generation_hints": {
+    "lovable_style_intelligence": {
+      "description": "Lovable-style generation means producing complete, runnable apps from a single prompt — no placeholders, no follow-up needed",
+      "principles": [
+        "Infer the full feature set from the prompt without asking for clarification",
+        "Generate every file needed: components, services, models, routing, module wiring, auth guards, environments",
+        "Select components based on app type: admin→ table+dialog+RBAC, data-hub→ search+filter+lineage, analytics→ charts+KPI cards",
+        "Apply Foundation auth pattern by default unless explicitly excluded",
+        "Include MFE integration snippet (single-spa-layout route + import-map + nav entry) at the end of every new-app generation",
+        "Generate realistic mock data and typed API contracts so the app compiles and renders immediately",
+        "Produce a working app, not scaffolding stubs — all handlers, validators, and states must be functional"
+      ],
+      "context_signals": {
+        "app_type_keywords": {
+          "admin": ["admin", "rbac", "role", "permission", "user management", "schema registry", "governance admin"],
+          "data_hub": ["data catalog", "data marketplace", "dataset", "search", "lineage", "glossary", "data governance"],
+          "ingestion": ["ingestion", "ingest", "pipeline", "data upload", "etl", "onboarding"],
+          "analytics": ["dashboard", "metrics", "kpi", "analytics", "chart", "cost attribution", "trend"],
+          "ai_agent": ["ai agent", "chat", "llm", "streaming", "multi-agent", "copilot", "assistant"],
+          "onboarding_wizard": ["wizard", "stepper", "multi-step", "onboarding", "walkthrough"],
+          "approval_workflow": ["approval", "review", "approve", "reject", "workflow", "request management"]
+        },
+        "auto_include_auth": "Always include MSAL auth unless prompt says 'no auth', 'public', or 'static'",
+        "auto_include_rbac": "Include RbacService when prompt contains 'admin', 'role', 'permission', 'protected'",
+        "auto_include_mfe_snippets": "Always append MFE integration guide for new app generation"
+      }
+    },
+    "generation_quality_contract": {
+      "minimum_files_new_app": 12,
+      "minimum_files_new_feature": 4,
+      "required_always": ["app.module.ts or standalone routes", "at least one oneui-* tag in every main template", "typed model interfaces for all API payloads", "loading + empty + error states on every data screen"],
+      "forbidden_patterns": ["any-typed DTOs", "hardcoded secrets", "innerHTML with unsanitized user data", "p-* PrimeNG tags when oneui-* wrapper exists"],
+      "self_healing": "If generation detects missing import or broken selector, auto-fix it in the same output — never defer fixes"
+    },
+    "workspace_context_hints": {
+      "detect_app_type_from_files": [
+        "Check for rbac.service.ts → admin/governance app",
+        "Check for lineage + glossary routes → data-hub app",
+        "Check for stepper + pipeline routes → ingestion app",
+        "Check for D3 components or chart service → analytics app",
+        "Check for chat.service.ts or WebSocket usage → AI agent MFE"
+      ],
+      "detect_auth_setup": "Presence of MsalGuard import or azure-config/ folder indicates MSAL auth is already wired",
+      "detect_mfe_setup": "Presence of main.single-spa.ts or singleSpaPropsSubject indicates MFE architecture"
+    }
+  },
+  "auto_discovery": {
+    "updated_at": "2026-03-18",
+    "source_roots": [
+      "one-ui-library",
+      "one-ui-foundation",
+      "one-ui-root-config"
+    ]
+  },
+  "user_guide": {
+    "_description": "Comprehensive user guide for all EDP Coder capabilities. Each use case includes natural language prompt examples that the plugin routes automatically.",
+    "core_principle": "Type any prompt in natural language — the plugin auto-detects intent and routes to the right workflow. No slash commands required (though they work too).",
+    "use_cases": {
+      "create_app": {
+        "title": "Create a New Application",
+        "description": "Generate a complete, runnable Angular/OneUI application from a single prompt. The 4-stage agent pipeline (Analyzer → Architect → Implementer → Validator) produces 12+ files with auth, routing, services, mock data, and MFE integration.",
+        "slash_commands": ["/create", "/generate", "/new", "/quickstart"],
+        "prompt_examples": [
+          "create an admin portal with user management and RBAC",
+          "build a data catalog app like DataHub with search and lineage",
+          "make a cost dashboard with KPI metrics and charts",
+          "create an ingestion wizard with multi-step pipeline configuration",
+          "build an AI chat assistant with streaming responses",
+          "create an app similar to https://example.com/data-marketplace",
+          "build an e-commerce platform with product catalog and cart",
+          "create a booking system with calendar and reservation management"
+        ],
+        "auto_detection": "Keywords like 'create', 'build', 'make' + 'app', 'portal', 'dashboard', 'platform' trigger this flow. App type is auto-detected from domain keywords (admin, data-hub, analytics, ingestion, ai-agent, e-commerce, portal, booking).",
+        "what_you_get": ["Full Angular project with routing", "MSAL authentication + RBAC guards", "Typed services with mock data", "OneUI components wired to templates", "Dockerfile + nginx.conf for deployment", "MFE integration guide for single-spa shell"]
+      },
+      "add_feature": {
+        "title": "Add Feature to Existing App (Delta Generation)",
+        "description": "Add a component, page, form, or feature to an existing application without creating a new project. The plugin detects 'delta intent' and generates scoped additions.",
+        "slash_commands": ["/smart", "/quick"],
+        "prompt_examples": [
+          "add a search module to my existing app",
+          "add a login form inside the header",
+          "generate a data table component with sorting and filtering",
+          "add a notification sidebar to the dashboard",
+          "create a file upload dialog with drag-and-drop",
+          "add pagination to the existing table",
+          "add a settings page with form validation",
+          "put a chart on the analytics page",
+          "extend the current app with a sidebar and notifications",
+          "add dark mode support to the app",
+          "add export to CSV functionality to the data table"
+        ],
+        "auto_detection": "Keywords like 'add', 'extend', 'wire', 'inject', 'put', 'include' + 'existing app', 'current app', 'my app', 'inside the', 'on the' trigger delta generation instead of full app creation.",
+        "what_you_get": ["New component/page files", "Updated routing if needed", "Service with typed interfaces", "Wired into existing module structure"]
+      },
+      "design_to_code": {
+        "title": "Generate Code from Design (Figma / Image / Website URL)",
+        "description": "Convert visual design artifacts into Angular/OneUI code. Supports Figma URLs, screenshots, hand-drawn wireframes, and website URLs as reference. For website URLs, the profiler extracts layout, navigation, forms, data patterns, API endpoints, and interactive workflows.",
+        "slash_commands": ["/design", "/figma"],
+        "prompt_examples": [
+          "generate code from this Figma design: https://figma.com/file/abc123",
+          "build components from this screenshot",
+          "replicate this website layout: https://example.com/dashboard",
+          "implement a workflow similar to this page: https://example.com/submit",
+          "convert this wireframe sketch into Angular components",
+          "build an app based on this website with the same API workflow"
+        ],
+        "setup_required": {
+          "figma": "Run 'EDP Coder: Configure Figma Token' to store your Figma API token",
+          "website_url": "No setup needed for public sites. For authenticated sites, the plugin opens a browser window for you to log in",
+          "playwright": "For advanced website capture, run 'EDP Coder: Install Playwright Runtime' to enable browser-based profiling"
+        },
+        "website_profiler_extracts": ["Page title, description, navigation items", "Headings, CTA buttons, form fields with validation", "Data display patterns (tables, cards, charts, tabs, accordion, tree)", "API endpoints from form actions and inline JavaScript (fetch, axios, XHR)", "Interactive workflows from button onclick handlers", "Live network API calls intercepted during browser capture"],
+        "auto_detection": "Figma URLs, image attachments, or 'design', 'wireframe', 'mockup', 'screenshot' keywords trigger design flow. Website URLs used as reference trigger app creation with website profiling."
+      },
+      "migrate_app": {
+        "title": "Migrate Existing App to Angular/OneUI",
+        "description": "Migrate an application from React, Vue, Python, jQuery, Bootstrap, Angular Material, Clarity, or any other framework to modern Angular/OneUI. Analyzes source code, creates a migration plan, generates equivalent components, and verifies build.",
+        "slash_commands": ["/migrate", "/modernize"],
+        "prompt_examples": [
+          "migrate this React app to Angular/OneUI",
+          "convert the Vue.js application to Angular",
+          "modernize the legacy Clarity app to OneUI",
+          "port the Python Flask web app to Angular",
+          "upgrade the Bootstrap app to OneUI component library",
+          "rewrite the jQuery/HTML app in Angular"
+        ],
+        "auto_detection": "Keywords like 'migrate', 'convert', 'modernize', 'upgrade', 'rewrite', 'port from', 'legacy' trigger migration flow.",
+        "what_you_get": ["Migrated Angular components matching source features", "OneUI component replacements for source UI elements", "Updated routing and module structure", "Migration gap report showing what needs manual attention", "SCSS theme alignment"]
+      },
+      "fix_errors": {
+        "title": "Fix Build Errors, Broken UI, and Runtime Issues",
+        "description": "Auto-detect and fix compilation errors, broken layouts, missing data, runtime crashes, and styling issues. Works across ALL frameworks (Angular, React, Vue, Python, Java, Go, etc.).",
+        "slash_commands": ["/fix", "/repair"],
+        "prompt_examples": [
+          "fix the build errors in my project",
+          "the table is not showing any data",
+          "fix the broken layout on the dashboard page",
+          "the button click is not working",
+          "fix the CSS overlap on the popup dialog",
+          "the form validation is not triggering",
+          "fix the scroll issue on the data table",
+          "pages are showing white screen after login",
+          "improve the layout and fix the navigation links",
+          "fix this React project",
+          "fix the Python build errors"
+        ],
+        "auto_detection": "Keywords like 'fix', 'broken', 'not working', 'error', 'crash', 'missing', 'overlap', 'cut off', visual symptom words, or improvement verbs + specific UI targets trigger fix flow.",
+        "multi_intent": "You can combine fix with other actions: 'fix the layout and run lint', 'fix errors and then run tests'. The plugin chains them automatically."
+      },
+      "improve_ui": {
+        "title": "Improve / Polish Existing UI",
+        "description": "Rework, polish, or enhance existing UI elements. The plugin distinguishes between app-wide overhauls (generates new versions) and targeted fixes (patches existing code).",
+        "prompt_examples": [
+          "improve the layout for the dashboard page",
+          "polish the user profile screen",
+          "make the table look better with proper spacing",
+          "rework the sidebar navigation design",
+          "add loading states to all data screens",
+          "add error handling to every page",
+          "make all tables sortable with pagination"
+        ],
+        "auto_detection": "Improvement verbs ('improve', 'rework', 'polish', 'refine', 'enhance') route to action-fix for targeted changes. App-wide patterns ('all pages', 'entire app', 'everywhere') route to smart-generate for bulk generation.",
+        "tips": ["Be specific about WHICH page/component to improve for targeted fixes", "Say 'across all pages' or 'everywhere' for app-wide improvements"]
+      },
+      "validate_scaffold": {
+        "title": "Validate Project Structure",
+        "description": "Validate generated code against OneUI standards: check module imports, component registration, routing, theme configuration, and accessibility compliance.",
+        "slash_commands": ["/validate", "/check"],
+        "prompt_examples": [
+          "validate the scaffold structure",
+          "check if the generated code follows OneUI standards",
+          "audit project alignment with OneUI conventions",
+          "verify the project setup is correct"
+        ],
+        "auto_detection": "'validate', 'check', 'verify', 'audit' keywords trigger validation flow."
+      },
+      "security_scan": {
+        "title": "Security Scan (Code Guardian)",
+        "description": "Run comprehensive security scanning: OWASP Top 10, XSS/CSRF detection, secret scanning, dependency vulnerabilities, insecure patterns, and injection risks.",
+        "slash_commands": ["/guardian", "/security", "/scan"],
+        "prompt_examples": [
+          "scan the code for security vulnerabilities",
+          "run a security audit on this project",
+          "check for secrets and credentials in the code",
+          "run OWASP compliance check",
+          "detect XSS and injection risks"
+        ],
+        "auto_detection": "'security', 'scan', 'vulnerability', 'guardian', 'owasp', 'xss', 'audit' keywords trigger security scan."
+      },
+      "deploy": {
+        "title": "Deploy Application",
+        "description": "Generate deployment configuration, CI/CD pipelines, Docker images, and deploy to cloud environments.",
+        "slash_commands": ["/deploy"],
+        "prompt_examples": [
+          "deploy the app to DEV environment",
+          "set up CI/CD pipeline with GitHub Actions",
+          "build Docker image and deploy to Cloud Run",
+          "generate deployment configuration for NGINX",
+          "analyze deployment readiness"
+        ],
+        "auto_detection": "'deploy', 'ci/cd', 'pipeline', 'docker', 'cloud run', 'containerize' keywords trigger deployment flow."
+      },
+      "jira_integration": {
+        "title": "Jira Integration",
+        "description": "Query Jira issues, sprints, backlogs, and boards directly from the chat. Supports 20+ query types including temporal references.",
+        "slash_commands": ["/jira"],
+        "prompt_examples": [
+          "show my Jira issues",
+          "what's in the current sprint?",
+          "list high-priority bugs assigned to me",
+          "show backlog items for Q2 2026",
+          "what should I work on next?",
+          "show blocked tickets in the sprint"
+        ],
+        "setup_required": "Run 'EDP Coder: Configure Jira Credentials' to set up Atlassian access.",
+        "auto_detection": "'jira', 'sprint', 'backlog', 'epic', 'tickets', 'issues assigned to me', temporal references ('Q1', 'this sprint', 'last week') trigger Jira flow."
+      },
+      "mock_data": {
+        "title": "Generate Mock Data",
+        "description": "Generate typed mock data, test data, service stubs, and HTTP interceptors for testing and development.",
+        "slash_commands": ["/mock-data", "/mock"],
+        "prompt_examples": [
+          "generate mock data for the user table",
+          "create test data stubs for the API service",
+          "generate a mock interceptor for all endpoints",
+          "create realistic sample data for the dashboard"
+        ],
+        "auto_detection": "'mock', 'stub', 'test data', 'fake data', 'interceptor' keywords trigger mock data generation."
+      },
+      "explain_and_qa": {
+        "title": "Ask Questions / Get Explanations",
+        "description": "Ask any question about OneUI components, Angular patterns, best practices, code explanation, or architecture guidance. The plugin provides informational answers without generating code.",
+        "slash_commands": ["/explain"],
+        "prompt_examples": [
+          "how do I use oneui-table?",
+          "what's the difference between oneui-dialog and p-dialog?",
+          "explain the MSAL auth flow",
+          "what are the best practices for reactive forms?",
+          "how does the single-spa routing work?",
+          "list all OneUI components with examples"
+        ],
+        "auto_detection": "Questions starting with 'how', 'what', 'why', 'explain', 'tell me about' without build verbs route to Q&A."
+      },
+      "multi_intent": {
+        "title": "Multi-Step / Chained Actions",
+        "description": "Combine multiple actions in a single prompt using 'and', 'then', 'also', 'after that'. The plugin breaks them into separate steps and chains them automatically.",
+        "prompt_examples": [
+          "fix the build errors and then run tests",
+          "improve the layout and run lint",
+          "create a login page and then add a dashboard with charts",
+          "fix the CSS overlap and also deploy to dev",
+          "generate the search feature, validate it, then deploy"
+        ],
+        "how_it_works": "The plugin classifies the PRIMARY intent first, extracts secondary intents (lint, test, build, serve, deploy) as separate action items, and chains them after the primary action completes."
+      },
+      "pull_request": {
+        "title": "Create Pull Request",
+        "description": "Create a GitHub PR from generated changes with auto-generated description, change summary, deployment implications, and readiness checklist.",
+        "slash_commands": ["/pr"],
+        "prompt_examples": [
+          "create a pull request for these changes",
+          "submit generated code as a PR",
+          "generate a PR readiness summary"
+        ],
+        "setup_required": "Run 'EDP Coder: Configure GitHub Token' for innersource repository access."
+      },
+      "pipeline_control": {
+        "title": "Pipeline Control (Cancel / Retry / Resume)",
+        "description": "Control the agent pipeline: stop mid-execution, retry from scratch, or resume from the point of failure.",
+        "slash_commands": ["/cancel"],
+        "prompt_examples": [
+          "cancel the running pipeline",
+          "retry the last generation from scratch",
+          "resume from where it failed"
+        ],
+        "tips": ["Use 'EDP Coder: Resume from Failed Agent' to continue without re-running expensive LLM calls", "Resume cache lasts 30 minutes after failure"]
+      },
+      "session_context": {
+        "title": "Session Context Awareness",
+        "description": "The plugin remembers your recent work. After creating an app, follow-up prompts like 'add a search page' automatically target the same project without needing to specify it again.",
+        "prompt_examples": [
+          "add a search module",
+          "now add authentication",
+          "also create a settings page",
+          "next, implement the notification system"
+        ],
+        "how_it_works": "The plugin tracks the last pipeline output. Continuation words ('also', 'now', 'next', 'then') with feature targets are automatically recognized as delta operations on the current project."
+      },
+      "cross_framework": {
+        "title": "Cross-Framework Support",
+        "description": "The plugin supports ALL frameworks for fix and generation tasks, not just Angular. Fix requests auto-detect the project framework; generation adapts to the detected technology.",
+        "prompt_examples": [
+          "fix this React project",
+          "create a Vue component for user profile",
+          "fix the Python build errors",
+          "generate a NestJS controller for the API",
+          "fix the Go compilation issue"
+        ],
+        "auto_detection": "Framework is auto-detected from project files. No need to specify 'in Angular' — the plugin reads your project structure."
+      }
+    },
+    "quick_tips": [
+      "You don't need slash commands — just describe what you want in plain English",
+      "Typos are OK — the plugin auto-corrects 300+ common misspellings",
+      "Combine actions: 'fix the layout and run lint' chains them automatically",
+      "Say 'add X to my existing app' for delta generation (not a new project)",
+      "Paste a website URL in your prompt to use it as a design reference",
+      "After creating an app, follow-up prompts target the same project automatically",
+      "The plugin works with ANY framework for fix/generation, not just Angular",
+      "Say 'improve the layout' for targeted UI fixes on specific components",
+      "Say 'add loading states to all pages' for app-wide improvements",
+      "For authenticated websites, the plugin opens a browser for you to log in"
+    ],
+    "troubleshooting": {
+      "pipeline_failed": "Run 'EDP Coder: Resume from Failed Agent' to continue from the failure point (30-min cache). Or run 'EDP Coder: Retry Last Pipeline' for a fresh start.",
+      "wrong_route": "If the plugin misroutes your prompt, try being more specific: 'create a new admin app' vs 'add admin features to my app'. Use /help to see available slash commands.",
+      "figma_not_working": "Run 'EDP Coder: Configure Figma Token' to set up your API key. Get it from figma.com → Settings → Personal Access Tokens.",
+      "jira_not_working": "Run 'EDP Coder: Configure Jira Credentials' to set up Atlassian access.",
+      "website_capture_empty": "The site may require authentication. The plugin will offer to open a browser for login. Or install Playwright for advanced capture: 'EDP Coder: Install Playwright Runtime'.",
+      "build_errors_after_generation": "Run 'EDP Coder: Repair Generated App Dependencies' to fix package issues, then '/fix' to auto-fix remaining errors."
+    }
+  }
+}
